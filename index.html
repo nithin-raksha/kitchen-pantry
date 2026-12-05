@@ -200,10 +200,7 @@ button:disabled {
 }
 
 #status {
-  font-family: Arial, sans-serif;
-  font-size: 13px;
-  color: #806653;
-  margin-bottom: 16px;
+  display: none;
 }
 
 /* Pantry boxes */
@@ -491,9 +488,6 @@ body {
 
     renderAvailabilityFilter();
     renderBoxes();
-
-    document.getElementById("status").textContent =
-      "Inventory updated from your Google Sheet.";
 
   } catch (error) {
     document.getElementById("status").textContent =
