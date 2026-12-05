@@ -184,9 +184,9 @@ button:disabled {
 
 .toolbar {
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
   margin-bottom: 20px;
 }
 
@@ -607,11 +607,6 @@ const filtering =
 
         const select = document.createElement("select");
         select.disabled = !accessToken;
-
-        const blank = document.createElement("option");
-        blank.value = "";
-        blank.textContent = "Not specified";
-        select.appendChild(blank);
 
         // Preserve an existing spreadsheet value even if
 // it is no longer in the available options list.
