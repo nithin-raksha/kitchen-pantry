@@ -240,7 +240,14 @@
     const container = document.getElementById("boxes");
     container.innerHTML = "";
 
-    for (let boxIndex = 0; boxIndex < 4; boxIndex++) {
+    const boxOrder = [0, 1, 2, 3];
+
+if (selectedBox >= 1 && selectedBox <= 4) {
+  boxOrder.splice(selectedBox - 1, 1);
+  boxOrder.unshift(selectedBox - 1);
+}
+
+for (const boxIndex of boxOrder) {
       const card = document.createElement("article");
 
       card.className = "box" +
