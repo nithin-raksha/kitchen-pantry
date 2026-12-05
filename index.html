@@ -354,49 +354,50 @@ body {
   <h1>Kitchen Pantry</h1>
   <p class="subtitle">Your pantry inventory at a glance.</p>
   
-  <div class="view-controls">
-    <input
-      id="searchInput"
-      type="search"
-      placeholder="Search ingredients..."
-      aria-label="Search ingredients"
-      oninput="renderBoxes()"
-    >
+<div class="view-controls">
+  <input
+    id="searchInput"
+    type="search"
+    placeholder="Search ingredients..."
+    aria-label="Search ingredients"
+    oninput="renderBoxes()"
+  >
 
-    
-<div class="availability-dropdown">
-  <details>
-    <summary id="availabilitySummary">
-      Availability: All ingredients
-    </summary>
+  <div class="availability-dropdown">
+    <details>
+      <summary id="availabilitySummary">
+        Availability: All ingredients
+      </summary>
 
-    <div class="availability-options">
+      <div class="availability-options">
+        <button
+          type="button"
+          class="clear-filter"
+          onclick="clearAvailabilityFilters()"
+        >
+          All ingredients
+        </button>
+
+        <div id="availabilityFilterOptions"></div>
+      </div>
+    </details>
+  </div>
+
   <button
     type="button"
-    class="clear-filter"
-    onclick="clearAvailabilityFilters()"
+    class="reset-button"
+    onclick="resetView()"
   >
-    All ingredients
+    Reset view
   </button>
-
-  <div id="availabilityFilterOptions"></div>
 </div>
 
-    <button
-      type="button"
-      class="reset-button"
-      onclick="resetView()"
-    >
-      Reset view
-    </button>
-  </div>
-
-  <div class="toolbar">
-    <button id="editButton" onclick="enableEditing()">
-      Sign in to enable editing
-    </button>
-    <span id="editStatus"></span>
-  </div>
+<div class="toolbar">
+  <button id="editButton" onclick="enableEditing()">
+    Sign in to enable editing
+  </button>
+  <span id="editStatus"></span>
+</div>
 
   <div id="status">Loading pantry inventory...</div>
   <section class="boxes" id="boxes"></section>
