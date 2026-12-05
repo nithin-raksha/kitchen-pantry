@@ -674,6 +674,13 @@ select.value = item.availability;
       if (part.toLowerCase() === searchTerm.toLowerCase()) {
         const highlight = document.createElement("span");
         highlight.className = "search-match";
+
+        highlight.style.setProperty("color", "#ffffff", "important");
+        highlight.style.setProperty("background-color", "#9b2922", "important");
+        highlight.style.setProperty("font-weight", "700");
+        highlight.style.setProperty("padding", "2px 5px");
+        highlight.style.setProperty("border-radius", "4px");
+
         highlight.textContent = part;
         element.appendChild(highlight);
       } else {
