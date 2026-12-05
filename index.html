@@ -241,35 +241,37 @@ button:disabled {
   scrollbar-width: thin;
   scrollbar-color: #a47b45 #f3e7d2;
 }
-
 .item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   height: 36px;
   min-height: 36px;
   padding: 6px 0;
+  border-top: 1px solid #ead8b8;
+  font-size: 14px;
   overflow: hidden;
 }
 
 .item-name {
+  flex: 1;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.item select {
+  flex-shrink: 0;
+  width: 145px;
+  max-width: 145px;
+}
+
 .box.selected {
   border: 3px solid #c49a4e;
   background: #fff2d8;
   box-shadow: 0 0 0 2px rgba(196, 154, 78, 0.18);
-}
-
-.item select {
-  max-width: 155px;
-  padding: 9px;
-  border: 1px solid #c99d72;
-  border-radius: 9px;
-  background: #ffebcf;
-  color: #54251f;
-  font-family: Arial, sans-serif;
-  font-size: 13px;
 }
 
 .item select:disabled {
