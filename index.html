@@ -50,6 +50,18 @@ h1 {
   margin: 0 0 30px;
 }
 
+  .page-heading {
+  background: rgba(255, 244, 223, 0.65);
+  border: none;
+  border-radius: 24px;
+  padding: 14px 24px;
+  text-align: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 24px;
+  box-shadow: 0 0 22px 14px rgba(255, 244, 223, 0.45);
+}
+
 .view-controls {
   display: flex;
   gap: 12px;
@@ -357,9 +369,11 @@ body {
 
 <body>
 <main>
+    <div class="page-heading">
   <h1>Kitchen Pantry</h1>
   <p class="subtitle">Your pantry inventory at a glance.</p>
-  
+    </div>div>
+      
 <div class="view-controls">
   <input
     id="searchInput"
