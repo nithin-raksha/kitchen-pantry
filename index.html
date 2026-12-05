@@ -58,6 +58,58 @@
       opacity: .55;
       cursor: not-allowed;
     }
+    
+    .view-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    #searchInput {
+      flex: 1 1 240px;
+      min-width: 180px;
+      padding: 12px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    #availabilityFilter {
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+    }
+
+    .reset-button {
+      background: #8b4a3c;
+    }
+
+    .search-match {
+      color: #A34432;
+      font-weight: 700;
+    }
+
+    .empty-results {
+      color: #777;
+      padding: 16px 0;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .view-controls {
+        align-items: stretch;
+      }
+
+      #searchInput,
+      #availabilityFilter,
+      .view-controls button {
+        width: 100%;
+      }
+    }
 
     #status {
       font-size: 13px;
@@ -141,6 +193,33 @@
 <main>
   <h1>Kitchen Pantry</h1>
   <p class="subtitle">Your pantry inventory at a glance.</p>
+  
+  <div class="view-controls">
+    <input
+      id="searchInput"
+      type="search"
+      placeholder="Search ingredients..."
+      aria-label="Search ingredients"
+      oninput="renderBoxes()"
+    >
+
+    <select
+      id="availabilityFilter"
+      aria-label="Filter by availability"
+      onchange="renderBoxes()"
+    >
+      <option value="">All ingredients</option>
+      <option value="Running low">Running low</option>
+    </select>
+
+    <button
+      type="button"
+      class="reset-button"
+      onclick="resetView()"
+    >
+      Reset view
+    </button>
+  </div>
 
   <div class="toolbar">
     <button id="editButton" onclick="enableEditing()">
@@ -236,18 +315,50 @@
   // DISPLAY FOUR BOXES
   // ------------------------------------------
 
+  
   function renderBoxes() {
     const container = document.getElementById("boxes");
     container.innerHTML = "";
 
+    const searchTerm = document.getElementById("searchInput").value.trim();
+    const lowOnly =
+      document.getElementById("availabilityFilter").value === "Running low";
+
+    const filtering = searchTerm !== "" || lowOnly;
+    const searchLower = searchTerm.toLowerCase();
+
     const boxOrder = [0, 1, 2, 3];
 
-if (selectedBox >= 1 && selectedBox <= 4) {
-  boxOrder.splice(selectedBox - 1, 1);
-  boxOrder.unshift(selectedBox - 1);
-}
+    if (selectedBox >= 1 && selectedBox <= 4) {
+      boxOrder.splice(selectedBox - 1, 1);
+      boxOrder.unshift(selectedBox - 1);
+    }
 
-for (const boxIndex of boxOrder) {
+    let visibleBoxes = 0;
+
+    for (const boxIndex of boxOrder) {
+      const matchingItems = pantryData
+        .map(row => ({
+          row: row,
+          item: row.boxes[boxIndex]
+        }))
+        .filter(({ item }) => {
+          if (!item.ingredient.trim()) return false;
+
+          const matchesSearch =
+            !searchTerm ||
+            item.ingredient.toLowerCase().includes(searchLower);
+
+          const matchesAvailability =
+            !lowOnly || item.availability === "Running low";
+
+          return matchesSearch && matchesAvailability;
+        });
+
+      if (filtering && matchingItems.length === 0) {
+        continue;
+      }
+
       const card = document.createElement("article");
 
       card.className = "box" +
@@ -257,21 +368,21 @@ for (const boxIndex of boxOrder) {
       heading.textContent = "Box " + (boxIndex + 1);
       card.appendChild(heading);
 
-      let hasItems = false;
+      if (matchingItems.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No ingredients listed.";
+        card.appendChild(empty);
+      }
 
-      pantryData.forEach(row => {
-        const item = row.boxes[boxIndex];
-
-        if (!item.ingredient.trim()) return;
-
-        hasItems = true;
-
+      matchingItems.forEach(({ row, item }) => {
         const line = document.createElement("div");
         line.className = "item";
 
         const name = document.createElement("span");
         name.className = "item-name";
-        name.textContent = item.ingredient;
+
+        appendSearchHighlight(name, item.ingredient, searchTerm);
 
         const select = document.createElement("select");
         select.disabled = !accessToken;
@@ -305,15 +416,47 @@ for (const boxIndex of boxOrder) {
         card.appendChild(line);
       });
 
-      if (!hasItems) {
-        const empty = document.createElement("p");
-        empty.className = "empty";
-        empty.textContent = "No ingredients listed.";
-        card.appendChild(empty);
-      }
-
       container.appendChild(card);
+      visibleBoxes++;
     }
+
+    if (filtering && visibleBoxes === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-results";
+      empty.textContent = "No ingredients match your search or filter.";
+      container.appendChild(empty);
+    }
+  }
+
+  function appendSearchHighlight(element, text, searchTerm) {
+    if (!searchTerm) {
+      element.textContent = text;
+      return;
+    }
+
+    const escapedTerm = searchTerm.replace(
+      /[.*+?^${}()|[\]\\]/g,
+      "\\$&"
+    );
+
+    const regex = new RegExp("(" + escapedTerm + ")", "ig");
+    const parts = text.split(regex);
+
+    parts.forEach(part => {
+      if (part.toLowerCase() === searchTerm.toLowerCase()) {
+        const highlight = document.createElement("span");
+        highlight.className = "search-match";
+        highlight.textContent = part;
+        element.appendChild(highlight);
+      } else {
+        element.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  function resetView() {
+    window.location.href =
+      "https://nithin-raksha.github.io/kitchen-pantry/";
   }
 
   // ------------------------------------------
