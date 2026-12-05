@@ -14,18 +14,32 @@
   box-sizing: border-box;
 }
 
+
 body {
   margin: 0;
   padding: 30px 18px 48px;
+
   background-color: #f8edda;
+
   background-image:
-    repeating-linear-gradient(
-      45deg,
-      rgba(142, 91, 48, 0.025) 0px,
-      rgba(142, 91, 48, 0.025) 1px,
-      transparent 1px,
-      transparent 7px
-    );
+    url("pantry-top.webp"),
+    url("pantry-left.webp"),
+    url("pantry-right.webp"),
+    url("pantry-bottom.webp");
+
+  background-position:
+    top center,
+    left top,
+    right top,
+    bottom center;
+
+  background-size:
+    100% 235px,
+    150px 100%,
+    150px 100%,
+    100% 292px;
+
+  background-repeat: no-repeat;
   color: #54251f;
   font-family: Georgia, "Times New Roman", serif;
 }
@@ -294,7 +308,12 @@ button:disabled {
   body {
     padding: 20px 12px 35px;
   }
-
+background-size:
+  100% 160px,
+  65px 100%,
+  65px 100%,
+  100% 190px;
+  
   h1 {
     font-size: 34px;
   }
