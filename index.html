@@ -83,10 +83,73 @@
       background: white;
       font-size: 14px;
     }
+    
+.availability-dropdown {
+  position: relative;
+}
+
+.availability-dropdown summary {
+  cursor: pointer;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+  list-style: none;
+}
+
+.availability-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.availability-dropdown summary::after {
+  content: " ▾";
+}
+
+.availability-options {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 20;
+  min-width: 190px;
+  padding: 10px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.availability-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.clear-filter {
+  width: 100%;
+  padding: 9px 5px;
+  text-align: left;
+  background: transparent;
+  color: #8b4a3c;
+  border-bottom: 1px solid #eee;
+  border-radius: 0;
+}
+
+.clear-filter:hover {
+  background: #f7eeeb;
+}
 
     .reset-button {
-      background: #8b4a3c;
-    }
+  background: #8b4a3c;
+  transition: background 0.2s ease;
+}
+
+.reset-button:hover {
+  background: #A76557;
+}
 
     .search-match {
       color: #A34432;
@@ -203,14 +266,45 @@
       oninput="renderBoxes()"
     >
 
-    <select
-      id="availabilityFilter"
-      aria-label="Filter by availability"
-      onchange="renderBoxes()"
-    >
-      <option value="">All ingredients</option>
-      <option value="Running low">Running low</option>
-    </select>
+    
+<div class="availability-dropdown">
+  <details>
+    <summary id="availabilitySummary">
+      Availability: All ingredients
+    </summary>
+
+    <div class="availability-options">
+      <button
+        type="button"
+        class="clear-filter"
+        onclick="clearAvailabilityFilters()"
+      >
+        All ingredients
+      </button>
+
+      <label>
+        <input type="checkbox" class="availability-option"
+          value="Sealed packet"
+          onchange="updateAvailabilityLabel(); renderBoxes()">
+        Sealed packet
+      </label>
+
+      <label>
+        <input type="checkbox" class="availability-option"
+          value="Fair amount"
+          onchange="updateAvailabilityLabel(); renderBoxes()">
+        Fair amount
+      </label>
+
+      <label>
+        <input type="checkbox" class="availability-option"
+          value="Running low"
+          onchange="updateAvailabilityLabel(); renderBoxes()">
+        Running low
+      </label>
+    </div>
+  </details>
+</div>
 
     <button
       type="button"
@@ -321,10 +415,12 @@
     container.innerHTML = "";
 
     const searchTerm = document.getElementById("searchInput").value.trim();
-    const lowOnly =
-      document.getElementById("availabilityFilter").value === "Running low";
+    const selectedAvailabilities = Array.from(
+  document.querySelectorAll(".availability-option:checked")
+).map(option => option.value);
 
-    const filtering = searchTerm !== "" || lowOnly;
+const filtering =
+  searchTerm !== "" || selectedAvailabilities.length > 0;
     const searchLower = searchTerm.toLowerCase();
 
     const boxOrder = [0, 1, 2, 3];
@@ -350,7 +446,8 @@
             item.ingredient.toLowerCase().includes(searchLower);
 
           const matchesAvailability =
-            !lowOnly || item.availability === "Running low";
+  selectedAvailabilities.length === 0 ||
+  selectedAvailabilities.includes(item.availability);
 
           return matchesSearch && matchesAvailability;
         });
@@ -458,6 +555,30 @@
     window.location.href =
       "https://nithin-raksha.github.io/kitchen-pantry/";
   }
+  
+function updateAvailabilityLabel() {
+  const selected = Array.from(
+    document.querySelectorAll(".availability-option:checked")
+  ).map(option => option.value);
+
+  const summary = document.getElementById("availabilitySummary");
+
+  summary.textContent = selected.length === 0
+    ? "Availability: All ingredients"
+    : selected.length === 1
+      ? selected[0]
+      : selected.length + " selected";
+}
+
+function clearAvailabilityFilters() {
+  document.querySelectorAll(".availability-option").forEach(option => {
+    option.checked = false;
+  });
+
+  updateAvailabilityLabel();
+  renderBoxes();
+}
+
 
   // ------------------------------------------
   // GOOGLE SIGN-IN AND PICKER
