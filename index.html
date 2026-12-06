@@ -1725,30 +1725,34 @@ function clearAvailabilityFilters() {
     tokenClient.requestAccessToken();
   }
 
-  function openPicker() {
-    if (!pickerReady) {
-      alert("Google Picker is still loading. Please try again.");
-      return;
-    }
 
-    const view = new google.picker.DocsView(
-      google.picker.ViewId.SPREADSHEETS
-    );
-
-    view.setIncludeFolders(false);
-
-    const picker = new google.picker.PickerBuilder()
-      .setAppId(PROJECT_NUMBER)
-      .setDeveloperKey(API_KEY)
-      .setOAuthToken(accessToken)
-      .setOrigin(window.location.origin)
-      .addView(view)
-      .setTitle("Select your Kitchen Pantry spreadsheet")
-      .setCallback(pickerCallback)
-      .build();
-
-    picker.setVisible(true);
+function openPicker() {
+  if (!pickerReady) {
+    alert("Google Picker is still loading. Please try again.");
+    return;
   }
+
+  const view = new google.picker.DocsView(
+    google.picker.ViewId.SPREADSHEETS
+  );
+
+  view.setIncludeFolders(false);
+  view.setOwnedByMe(false);
+  view.setFileIds([SPREADSHEET_ID]);
+
+  const picker = new google.picker.PickerBuilder()
+    .setAppId(PROJECT_NUMBER)
+    .setDeveloperKey(API_KEY)
+    .setOAuthToken(accessToken)
+    .setOrigin(window.location.origin)
+    .addView(view)
+    .setTitle("Select Kitchen Pantry")
+    .setCallback(pickerCallback)
+    .build();
+
+  picker.setVisible(true);
+}
+
 
   function pickerCallback(data) {
     if (data.action === google.picker.Action.PICKED) {
