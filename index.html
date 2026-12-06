@@ -366,45 +366,10 @@ body {
   gap: 10px;
 }
 
-.add-ingredient-button {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border: 1px solid #c49a4e;
-  border-radius: 9px;
-  background: #fff0d4;
-  color: #842c27;
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.add-ingredient-button:hover {
-  background: #f3dfbd;
-}
-
 .add-ingredient-button:disabled,
 .remove-ingredient-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-/* Remove ingredient button */
-.remove-ingredient-button {
-  flex-shrink: 0;
-  width: 24px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: #a34432;
-  font-size: 21px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.remove-ingredient-button:hover {
-  color: #842c27;
 }
 
 /* Add and remove dialogs */
@@ -463,15 +428,6 @@ body {
   margin-top: 20px;
 }
 
-.dialog-buttons button {
-  padding: 9px 17px;
-  border: 1px solid #a56c31;
-  border-radius: 8px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 15px;
-  cursor: pointer;
-}
-
 .dialog-cancel {
   background: #fff4df;
   color: #542f24;
@@ -485,6 +441,87 @@ body {
 .dialog-confirm:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+/* Add ingredient button */
+.add-ingredient-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid #c49a4e;
+  border-radius: 9px;
+  background: #fff0d4;
+  color: #842c27;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .2s;
+}
+
+.add-ingredient-button:hover {
+  background: #842c27;
+  color: #fff0d4;
+  transform: scale(1.06);
+}
+
+/* Remove ingredient button */
+.remove-ingredient-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #a34432;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.remove-ingredient-button:hover {
+  background: #f0d8c5;
+  color: #842c27;
+}
+
+/* Popup buttons */
+.dialog-buttons button {
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.dialog-cancel:hover {
+  background: #ead8b8;
+  border-color: #a56c31;
+}
+
+.dialog-confirm:hover {
+  background: #a34432;
+  border-color: #842c27;
+}
+
+/* Keyboard accessibility */
+.add-ingredient-button:focus-visible,
+.remove-ingredient-button:focus-visible,
+.dialog-buttons button:focus-visible {
+  outline: 2px solid #a56c31;
+  outline-offset: 3px;
+}
+
+.add-ingredient-button:disabled,
+.remove-ingredient-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
 }
 
     </style>
