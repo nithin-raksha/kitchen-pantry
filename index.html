@@ -1738,8 +1738,8 @@ function openPicker() {
 
   view.setIncludeFolders(false);
   view.setOwnedByMe(false);
-  view.setFileIds([SPREADSHEET_ID]);
-
+  view.setFileIds(SPREADSHEET_ID);
+  
   const picker = new google.picker.PickerBuilder()
     .setAppId(PROJECT_NUMBER)
     .setDeveloperKey(API_KEY)
