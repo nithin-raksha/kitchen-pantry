@@ -634,6 +634,174 @@ body {
   transform: none;
 }
 
+/* =====================================
+   KARNATAKA FACT CARD - NEW DESIGN
+===================================== */
+
+.karnataka-fact {
+  width: 100%;
+  margin: 28px 0 20px;
+  padding: 0;
+  overflow: hidden;
+  background: #fff5df;
+  border: 1px solid #b58a50;
+  border-radius: 19px;
+  box-shadow: 0 3px 10px rgba(91, 55, 25, 0.10);
+}
+
+/* Terracotta header */
+
+.fact-heading {
+  margin: 0;
+  padding: 19px 20px 15px;
+  text-align: center;
+  background: #842c27;
+}
+
+.fact-heading h2 {
+  margin: 0 0 22px;
+  color: #fff3df;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.fact-heading p {
+  margin: 0;
+  color: #f3ddc3;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Parchment content */
+
+.fact-content {
+  padding: 23px 35px 17px;
+  text-align: center;
+  background: #fff5df;
+}
+
+#factText {
+  margin: 0;
+  color: #842c27;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 1.45;
+}
+
+#factDescription {
+  margin: 10px 0 0;
+  color: #806b56;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Category and source */
+
+.fact-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 15px;
+}
+
+.fact-category {
+  color: #a17a43;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+#factSourceLink {
+  color: #906d42;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+#factSourceLink:hover {
+  color: #842c27;
+  text-decoration: underline;
+}
+
+#factSourceLink[hidden] {
+  display: none;
+}
+
+/* Feedback controls */
+
+.fact-feedback {
+  margin-top: 17px;
+  padding-top: 12px;
+  border-top: 1px solid #ead9bd;
+}
+
+.fact-feedback > p:first-child {
+  margin: 0 0 9px;
+  color: #947b62;
+  font-size: 12px;
+}
+
+.fact-feedback button {
+  margin: 3px;
+  padding: 7px 12px;
+  border: 1px solid #c5a77c;
+  border-radius: 7px;
+  background: transparent;
+  color: #79513c;
+  font-size: 12px;
+}
+
+.fact-feedback button:hover:not(:disabled) {
+  background: #842c27;
+  color: #fff3df;
+}
+
+#factFeedbackStatus {
+  margin: 7px 0 0;
+  color: #806b56;
+  font-size: 12px;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .karnataka-fact {
+    border-radius: 15px;
+    margin-top: 22px;
+  }
+
+  .fact-heading {
+    padding: 17px 12px 14px;
+  }
+
+  .fact-heading h2 {
+    font-size: 20px;
+    margin-bottom: 17px;
+  }
+
+  .fact-heading p {
+    font-size: 12px;
+  }
+
+  .fact-content {
+    padding: 20px 15px 15px;
+  }
+
+  #factText {
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  #factDescription {
+    font-size: 14px;
+  }
+}
+
     </style>
 </head>
 
@@ -690,32 +858,37 @@ body {
   <div id="status">Loading pantry inventory...</div>
   <section class="boxes" id="boxes"></section>
 
-
 <section class="karnataka-fact" id="karnatakaFact">
   <div class="fact-heading">
-    <h2>Did You Know, Karnataka?</h2>
+    <h2>Did You Know?</h2>
     <p>ಒಂದು ಕುತೂಹಲಕರ ಸಂಗತಿ · A little something about Karnataka</p>
   </div>
 
   <div class="fact-content">
-    <p id="factText">Discovering something fascinating about Karnataka...</p>
+    <p id="factText"></p>
     <p id="factDescription"></p>
 
-    <div class="fact-category" id="factCategory"></div>
+    <div class="fact-footer">
+      <div class="fact-category" id="factCategory"></div>
 
-    <a id="factSourceLink" href="#" target="_blank" rel="noopener noreferrer">
-      Read the source article ↗
-    </a>
+      <a id="factSourceLink" href="#" target="_blank"
+         rel="noopener noreferrer" hidden>
+        Read the source article ↗
+      </a>
+    </div>
 
     <div class="fact-feedback">
       <p>What did you think of this fact?</p>
-      <button type="button" id="factMakesNoSense">This makes no sense</button>
-      <button type="button" id="factDontLike">I don't like this</button>
+      <button type="button" id="factMakesNoSense">
+        This makes no sense
+      </button>
+      <button type="button" id="factDontLike">
+        I don't like this
+      </button>
       <p id="factFeedbackStatus" aria-live="polite"></p>
     </div>
   </div>
 </section>
-
 
 <p class="legend">
   Availability options are managed in your Google Sheet.
