@@ -756,18 +756,25 @@ body {
 }
 
 .fact-feedback button {
-  margin: 3px;
-  padding: 7px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 3px 5px;
+  padding: 0;
   border: 1px solid #c5a77c;
-  border-radius: 7px;
+  border-radius: 50%;
   background: transparent;
   color: #79513c;
-  font-size: 12px;
+  font-size: 19px;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
 }
 
 .fact-feedback button:hover:not(:disabled) {
-  background: #842c27;
-  color: #fff3df;
+  background: #f0e2c9;
+  transform: scale(1.08);
 }
 
 #factFeedbackStatus {
@@ -888,11 +895,13 @@ body {
 
     <div class="fact-feedback">
       <p>What did you think of this fact?</p>
-      <button type="button" id="factMakesNoSense">
-        This makes no sense
+      <button type="button" id="factThumbsUp"
+        aria-label="I liked this fact" title="I liked this fact">
+        👍
       </button>
-      <button type="button" id="factDontLike">
-        I don't like this
+      <button type="button" id="factThumbsDown"
+              aria-label="I didn't like this fact" title="I didn't like this fact">
+        👎
       </button>
       <p id="factFeedbackStatus" aria-live="polite"></p>
     </div>
@@ -1844,8 +1853,8 @@ async function loadKarnatakaFact() {
   const factCategory = document.getElementById("factCategory");
   const factSourceLink = document.getElementById("factSourceLink");
   const feedbackButtons = [
-    document.getElementById("factMakesNoSense"),
-    document.getElementById("factDontLike")
+  document.getElementById("factThumbsUp"),
+  document.getElementById("factThumbsDown")
   ];
   const feedbackStatus = document.getElementById("factFeedbackStatus");
 
@@ -1900,8 +1909,8 @@ async function submitKarnatakaFeedback(feedbackType) {
   if (!fact) return;
 
   const buttons = [
-    document.getElementById("factMakesNoSense"),
-    document.getElementById("factDontLike")
+  document.getElementById("factThumbsUp"),
+  document.getElementById("factThumbsDown")
   ];
 
   const status = document.getElementById("factFeedbackStatus");
@@ -1942,13 +1951,13 @@ async function submitKarnatakaFeedback(feedbackType) {
   }
 }
 
-// Connect the two feedback buttons.
-document.getElementById("factMakesNoSense").addEventListener("click", () => {
-  submitKarnatakaFeedback("makes_no_sense");
+// Connect the thumbs-up and thumbs-down buttons.
+document.getElementById("factThumbsUp").addEventListener("click", () => {
+  submitKarnatakaFeedback("thumbs_up");
 });
 
-document.getElementById("factDontLike").addEventListener("click", () => {
-  submitKarnatakaFeedback("dont_like");
+document.getElementById("factThumbsDown").addEventListener("click", () => {
+  submitKarnatakaFeedback("thumbs_down");
 });
 
   // ------------------------------------------
