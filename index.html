@@ -238,6 +238,7 @@ button:disabled {
   font-family: Georgia, serif;
   font-size: 22px;
 }
+
 .box-items {
   height: 420px;
   overflow-y: auto;
@@ -245,6 +246,26 @@ button:disabled {
   scrollbar-width: thin;
   scrollbar-color: #a47b45 #f3e7d2;
 }
+
+.box-items.has-scroll {
+  overflow-y: scroll;
+}
+
+.box-items::-webkit-scrollbar {
+  width: 8px;
+}
+
+.box-items::-webkit-scrollbar-track {
+  background: #f3e7d2;
+  border-radius: 8px;
+}
+
+.box-items::-webkit-scrollbar-thumb {
+  background: #a47b45;
+  border-radius: 8px;
+  border: 1px solid #f3e7d2;
+}
+    
 .item {
   display: flex;
   justify-content: space-between;
@@ -661,7 +682,7 @@ let pendingRemoval = null;
   const boxParam = new URLSearchParams(window.location.search)
     .get("box");
 
-  const selectedBox = Number(boxParam);
+  let selectedBox = Number(boxParam);
 
   // ------------------------------------------
   // LOAD PANTRY DATA
@@ -1060,6 +1081,9 @@ const filtering =
 
       const itemsContainer = document.createElement("div");
       itemsContainer.className = "box-items";
+      if (matchingItems.length > 10) {
+        itemsContainer.classList.add("has-scroll");
+      }
       card.appendChild(itemsContainer);
       
       if (matchingItems.length === 0) {
@@ -1182,10 +1206,29 @@ line.appendChild(removeButton);
     });
   }
 
-  function resetView() {
-    window.location.href =
-      "https://nithin-raksha.github.io/kitchen-pantry/";
-  }
+  
+function resetView() {
+  // Clear the search
+  document.getElementById("searchInput").value = "";
+
+  // Clear availability filters
+  document.querySelectorAll(".availability-option").forEach(option => {
+    option.checked = false;
+  });
+
+  updateAvailabilityLabel();
+
+  // Close the filter dropdown
+  document.querySelector(".availability-dropdown details")
+    ?.removeAttribute("open");
+
+  // Remove the QR box selection without reloading the page
+  selectedBox = 0;
+  window.history.replaceState({}, "", window.location.pathname);
+
+  // Refresh the display
+  renderBoxes();
+}
   
 function updateAvailabilityLabel() {
   const selected = Array.from(
