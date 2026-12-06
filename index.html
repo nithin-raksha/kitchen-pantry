@@ -701,6 +701,9 @@ let pendingRemoval = null;
   let pantryData = [];
   let accessToken = null;
   let pickerReady = false;
+  let tokenClient = null;
+  let silentSignInAttempt = false;
+  let openPickerAfterToken = false;
 
   const boxParam = new URLSearchParams(window.location.search)
     .get("box");
@@ -1281,28 +1284,80 @@ function clearAvailabilityFilters() {
   // GOOGLE SIGN-IN AND PICKER
   // ------------------------------------------
 
-  function enableEditing() {
-    if (!window.google || !google.accounts || !google.accounts.oauth2) {
-      alert("Google sign-in is still loading. Please try again.");
-      return;
-    }
+function initializeGoogleAuth() {
+  if (!window.google || !google.accounts || !google.accounts.oauth2) {
+    return false;
+  }
 
-    const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID,
-      scope: "https://www.googleapis.com/auth/drive.file",
-      callback: response => {
-        if (response.error) {
+  if (tokenClient) return true;
+
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: "https://www.googleapis.com/auth/drive.file",
+
+    callback: response => {
+      if (response.error) {
+        if (!silentSignInAttempt) {
           alert("Google sign-in failed: " + response.error);
-          return;
         }
 
-        accessToken = response.access_token;
-        openPicker();
+        silentSignInAttempt = false;
+        openPickerAfterToken = false;
+        return;
       }
-    });
 
-    tokenClient.requestAccessToken();
+      accessToken = response.access_token;
+
+      const shouldOpenPicker = openPickerAfterToken;
+
+      silentSignInAttempt = false;
+      openPickerAfterToken = false;
+
+      if (shouldOpenPicker) {
+        openPicker();
+      } else {
+        setEditingEnabled();
+      }
+    }
+  });
+
+  return true;
+}
+
+function setEditingEnabled() {
+  document.getElementById("editButton").textContent =
+    "Editing enabled";
+
+  document.getElementById("editButton").disabled = true;
+
+  document.getElementById("editStatus").textContent =
+    "You can now update availability.";
+
+  renderBoxes();
+}
+
+function enableEditing() {
+  if (!initializeGoogleAuth()) {
+    alert("Google sign-in is still loading. Please try again.");
+    return;
   }
+
+  silentSignInAttempt = false;
+  openPickerAfterToken = true;
+
+  tokenClient.requestAccessToken();
+}
+
+function trySilentSignIn() {
+  if (!initializeGoogleAuth()) return;
+
+  silentSignInAttempt = true;
+  openPickerAfterToken = false;
+
+  tokenClient.requestAccessToken({
+    prompt: ""
+  });
+}
 
   function openPicker() {
     if (!pickerReady) {
@@ -1339,15 +1394,7 @@ function clearAvailabilityFilters() {
         return;
       }
 
-      document.getElementById("editButton").textContent =
-        "Editing enabled";
-
-      document.getElementById("editButton").disabled = true;
-
-      document.getElementById("editStatus").textContent =
-        "You can now update availability.";
-
-      renderBoxes();
+      setEditingEnabled();
     }
   }
 
@@ -1417,20 +1464,27 @@ function clearAvailabilityFilters() {
   // ------------------------------------------
 
   window.addEventListener("load", () => {
-    loadPantry();
+  loadPantry();
 
-    const waitForGapi = setInterval(() => {
-      if (window.gapi) {
-        clearInterval(waitForGapi);
+  const waitForGoogle = setInterval(() => {
+    if (initializeGoogleAuth()) {
+      clearInterval(waitForGoogle);
+      trySilentSignIn();
+    }
+  }, 200);
 
-        gapi.load("picker", {
-          callback: () => {
-            pickerReady = true;
-          }
-        });
-      }
-    }, 200);
-  });
+  const waitForGapi = setInterval(() => {
+    if (window.gapi) {
+      clearInterval(waitForGapi);
+
+      gapi.load("picker", {
+        callback: () => {
+          pickerReady = true;
+        }
+      });
+    }
+  }, 200);
+});
 </script>
 </body>
 </html>
