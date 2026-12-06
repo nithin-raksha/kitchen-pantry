@@ -357,6 +357,136 @@ body {
     max-width: 48%;
   }
 }
+    
+/* Add ingredient button in each box heading */
+.box-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.add-ingredient-button {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid #c49a4e;
+  border-radius: 9px;
+  background: #fff0d4;
+  color: #842c27;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.add-ingredient-button:hover {
+  background: #f3dfbd;
+}
+
+.add-ingredient-button:disabled,
+.remove-ingredient-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Remove ingredient button */
+.remove-ingredient-button {
+  flex-shrink: 0;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #a34432;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.remove-ingredient-button:hover {
+  color: #842c27;
+}
+
+/* Add and remove dialogs */
+#addIngredientDialog,
+#removeIngredientDialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 24px;
+  border: 2px solid #a56c31;
+  border-radius: 16px;
+  background: #fff4df;
+  color: #542f24;
+  font-family: Georgia, "Times New Roman", serif;
+  box-shadow: 0 8px 30px rgba(50, 25, 10, 0.25);
+}
+
+#addIngredientDialog::backdrop,
+#removeIngredientDialog::backdrop {
+  background: rgba(40, 25, 15, 0.55);
+}
+
+#addIngredientDialog h2,
+#removeIngredientDialog h2 {
+  margin: 0 0 18px;
+  color: #842c27;
+  font-size: 22px;
+}
+
+.dialog-field {
+  margin-bottom: 16px;
+}
+
+.dialog-field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.dialog-field input,
+.dialog-field select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #c9ad80;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #542f24;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.dialog-buttons button {
+  padding: 9px 17px;
+  border: 1px solid #a56c31;
+  border-radius: 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.dialog-cancel {
+  background: #fff4df;
+  color: #542f24;
+}
+
+.dialog-confirm {
+  background: #842c27;
+  color: #fff0d4;
+}
+
+.dialog-confirm:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
     </style>
 </head>
 
@@ -418,6 +548,51 @@ body {
 </p>
 </main>
 
+<dialog id="addIngredientDialog">
+  <form id="addIngredientForm">
+    <h2>Add an ingredient</h2>
+
+    <div class="dialog-field">
+      <label for="newIngredientName">Ingredient name</label>
+      <input
+        type="text"
+        id="newIngredientName"
+        placeholder="e.g. Toor dal"
+        required
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="dialog-field">
+      <label for="newIngredientAvailability">
+        Availability (optional)
+      </label>
+      <select id="newIngredientAvailability">
+        <option value="">No status selected</option>
+      </select>
+    </div>
+
+    <div class="dialog-buttons">
+      <button type="button" class="dialog-cancel"
+        id="cancelAddIngredient">Cancel</button>
+      <button type="submit" class="dialog-confirm"
+        id="confirmAddIngredient">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="removeIngredientDialog">
+  <h2>Remove ingredient?</h2>
+  <p id="removeIngredientMessage"></p>
+
+  <div class="dialog-buttons">
+    <button type="button" class="dialog-cancel"
+      id="cancelRemoveIngredient">Cancel</button>
+    <button type="button" class="dialog-confirm"
+      id="confirmRemoveIngredient">Yes, remove</button>
+  </div>
+</dialog>
+
 <script>
   // ------------------------------------------
   // CONFIGURATION: Fill these three values.
@@ -437,6 +612,10 @@ body {
 
   const INGREDIENT_COLUMNS = [0, 2, 4, 6];
   const AVAILABILITY_COLUMNS = [1, 3, 5, 7];
+  const INGREDIENT_COLUMN_LETTERS = ["A", "C", "E", "G"];
+  const AVAILABILITY_COLUMN_LETTERS = ["B", "D", "F", "H"];
+
+let pendingRemoval = null;
 
   let pantryData = [];
   let accessToken = null;
@@ -508,6 +687,240 @@ body {
     console.error(error);
   }
 }
+  
+// Open the Add Ingredient popup
+function openAddIngredientModal(boxIndex) {
+  if (!accessToken) {
+    alert("Please sign in to enable editing first.");
+    return;
+  }
+
+  const dialog = document.getElementById("addIngredientDialog");
+  const availabilitySelect = document.getElementById(
+    "newIngredientAvailability"
+  );
+
+  // Remember which box the + button belongs to
+  dialog.dataset.boxIndex = boxIndex;
+
+  // Refresh availability choices from the Google Sheet
+  availabilitySelect.innerHTML =
+    '<option value="">No status selected</option>';
+
+  availabilityOptions.forEach(option => {
+    const optionElement = document.createElement("option");
+    optionElement.value = option;
+    optionElement.textContent = option;
+    availabilitySelect.appendChild(optionElement);
+  });
+
+  document.getElementById("addIngredientForm").reset();
+  availabilitySelect.value = "";
+
+  dialog.showModal();
+  document.getElementById("newIngredientName").focus();
+}
+
+
+// Add the ingredient to the selected box
+document.getElementById("addIngredientForm")
+  .addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!accessToken) {
+      alert("Please sign in to enable editing first.");
+      return;
+    }
+
+    const dialog = document.getElementById("addIngredientDialog");
+    const confirmButton = document.getElementById("confirmAddIngredient");
+
+    const boxIndex = Number(dialog.dataset.boxIndex);
+    const ingredient = document.getElementById("newIngredientName")
+      .value.trim();
+    const availability = document.getElementById(
+      "newIngredientAvailability"
+    ).value;
+
+    if (!ingredient) return;
+
+    // Find the first empty ingredient cell in this box.
+    const emptyRow = pantryData.find(row =>
+      !String(row.boxes[boxIndex].ingredient || "").trim()
+    );
+
+    const lastRow = pantryData.reduce(
+      (highest, row) => Math.max(highest, row.sheetRow),
+      1
+    );
+
+    const targetRow = emptyRow ? emptyRow.sheetRow : lastRow + 1;
+
+    const ingredientColumn = INGREDIENT_COLUMN_LETTERS[boxIndex];
+    const availabilityColumn = AVAILABILITY_COLUMN_LETTERS[boxIndex];
+
+    confirmButton.disabled = true;
+
+    try {
+      const response = await fetch(
+        `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values:batchUpdate`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            valueInputOption: "USER_ENTERED",
+            data: [
+              {
+                range: `'${SHEET_NAME}'!${ingredientColumn}${targetRow}`,
+                values: [[ingredient]]
+              },
+              {
+                range: `'${SHEET_NAME}'!${availabilityColumn}${targetRow}`,
+                values: [[availability]]
+              }
+            ]
+          })
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+
+      dialog.close();
+      document.getElementById("addIngredientForm").reset();
+      await loadPantry();
+
+    } catch (error) {
+      console.error("Error adding ingredient:", error);
+      alert("Couldn't add the ingredient. Please try again.");
+    } finally {
+      confirmButton.disabled = false;
+    }
+  });
+
+
+// Cancel adding an ingredient
+document.getElementById("cancelAddIngredient")
+  .addEventListener("click", () => {
+    document.getElementById("addIngredientDialog").close();
+  });
+
+
+// Open the Remove Ingredient confirmation popup
+function openRemoveIngredientModal(sheetRow, boxIndex, ingredient) {
+  if (!accessToken) {
+    alert("Please sign in to enable editing first.");
+    return;
+  }
+
+  pendingRemoval = { sheetRow, boxIndex, ingredient };
+
+  document.getElementById("removeIngredientMessage").textContent =
+    `Are you sure you want to remove "${ingredient}"?`;
+
+  document.getElementById("removeIngredientDialog").showModal();
+}
+
+
+// Cancel removing an ingredient
+document.getElementById("cancelRemoveIngredient")
+  .addEventListener("click", () => {
+    pendingRemoval = null;
+    document.getElementById("removeIngredientDialog").close();
+  });
+
+
+// Confirm removal and compact only the selected box
+document.getElementById("confirmRemoveIngredient")
+  .addEventListener("click", async function() {
+    if (!pendingRemoval || !accessToken) return;
+
+    const confirmButton = this;
+    const { sheetRow, boxIndex } = pendingRemoval;
+
+    confirmButton.disabled = true;
+
+    try {
+      // Keep the remaining ingredients in their existing order.
+      // Each availability value stays paired with its ingredient.
+      const remainingItems = pantryData
+        .filter(row => row.sheetRow !== sheetRow)
+        .map(row => row.boxes[boxIndex])
+        .filter(item =>
+          String(item.ingredient || "").trim() !== ""
+        );
+
+      // The last row in the currently loaded pantry data.
+      const lastRow = pantryData.reduce(
+        (highest, row) => Math.max(highest, row.sheetRow),
+        1
+      );
+
+      // The box's two columns will be rewritten from row 2 down.
+      const numberOfRows = Math.max(lastRow - 1, remainingItems.length);
+
+      const ingredientValues = Array.from(
+        { length: numberOfRows },
+        (_, index) => [remainingItems[index]?.ingredient || ""]
+      );
+
+      const availabilityValues = Array.from(
+        { length: numberOfRows },
+        (_, index) => [remainingItems[index]?.availability || ""]
+      );
+
+      const ingredientColumn = INGREDIENT_COLUMN_LETTERS[boxIndex];
+      const availabilityColumn = AVAILABILITY_COLUMN_LETTERS[boxIndex];
+
+      if (numberOfRows > 0) {
+        const finalRow = numberOfRows + 1;
+
+        const response = await fetch(
+          `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values:batchUpdate`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              valueInputOption: "USER_ENTERED",
+              data: [
+                {
+                  range: `'${SHEET_NAME}'!${ingredientColumn}2:${ingredientColumn}${finalRow}`,
+                  values: ingredientValues
+                },
+                {
+                  range: `'${SHEET_NAME}'!${availabilityColumn}2:${availabilityColumn}${finalRow}`,
+                  values: availabilityValues
+                }
+              ]
+            })
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+      }
+
+      pendingRemoval = null;
+      document.getElementById("removeIngredientDialog").close();
+
+      await loadPantry();
+
+    } catch (error) {
+      console.error("Error removing ingredient:", error);
+      alert("Couldn't remove the ingredient. Please try again.");
+    } finally {
+      confirmButton.disabled = false;
+    }
+  });
+
   function renderAvailabilityFilter() {
   const container = document.getElementById("availabilityFilterOptions");
   container.innerHTML = "";
@@ -587,10 +1000,27 @@ const filtering =
       card.className = "box" +
         (selectedBox === boxIndex + 1 ? " selected" : "");
 
-      const heading = document.createElement("h2");
-      heading.textContent = "Box " + (boxIndex + 1);
-      card.appendChild(heading);
       
+      const heading = document.createElement("h2");
+      heading.className = "box-heading";
+
+      const headingText = document.createElement("span");
+      headingText.textContent = `Box ${boxIndex + 1}`;
+
+      const addButton = document.createElement("button");
+      addButton.type = "button";
+      addButton.className = "add-ingredient-button";
+      addButton.textContent = "+";
+      addButton.title = `Add an ingredient to Box ${boxIndex + 1}`;
+      addButton.disabled = !accessToken;
+      addButton.addEventListener("click", () => {
+     openAddIngredientModal(boxIndex);
+    });
+
+      heading.appendChild(headingText);
+      heading.appendChild(addButton);
+      box.appendChild(heading);
+
       const itemsContainer = document.createElement("div");
       itemsContainer.className = "box-items";
       card.appendChild(itemsContainer);
@@ -646,8 +1076,27 @@ select.value = item.availability;
           );
         });
 
-        line.appendChild(name);
-        line.appendChild(select);
+        
+      line.appendChild(name);
+      line.appendChild(select);
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "remove-ingredient-button";
+      removeButton.textContent = "×";
+      removeButton.title = `Remove ${item.ingredient}`;
+      removeButton.disabled = !accessToken;
+
+      removeButton.addEventListener("click", () => {
+        openRemoveIngredientModal(
+          row.sheetRow,
+          boxIndex,
+          item.ingredient
+        );
+      });
+
+line.appendChild(removeButton);
+        
         itemsContainer.appendChild(line);
       });
 
