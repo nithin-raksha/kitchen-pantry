@@ -1564,7 +1564,7 @@ async function loadKarnatakaFact() {
     // Fail silently. Never show a refresh or error message.
     console.warn("Karnataka fact unavailable.");
   }
-  
+} 
 async function submitKarnatakaFeedback(feedbackType) {
   const fact = window.currentKarnatakaFact;
   if (!fact) return;
@@ -1621,7 +1621,6 @@ document.getElementById("factDontLike").addEventListener("click", () => {
   submitKarnatakaFeedback("dont_like");
 });
 
-}
   // ------------------------------------------
   // STARTUP
   // ------------------------------------------
