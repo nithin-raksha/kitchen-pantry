@@ -631,7 +631,7 @@ body {
 
 <dialog id="addIngredientDialog">
   <form id="addIngredientForm">
-    <h2>Add an ingredient</h2>
+    <h2 id="addIngredientHeading">Add an ingredient to Box 1</h2>
 
     <div class="dialog-field">
       <label for="newIngredientName">Ingredient name</label>
@@ -783,6 +783,8 @@ function openAddIngredientModal(boxIndex) {
 
   // Remember which box the + button belongs to
   dialog.dataset.boxIndex = boxIndex;
+  document.getElementById("addIngredientHeading").textContent =
+  `Add an ingredient to Box ${boxIndex + 1}`;
 
   // Refresh availability choices from the Google Sheet
   availabilitySelect.innerHTML =
@@ -901,7 +903,7 @@ function openRemoveIngredientModal(sheetRow, boxIndex, ingredient) {
   pendingRemoval = { sheetRow, boxIndex, ingredient };
 
   document.getElementById("removeIngredientMessage").textContent =
-    `Are you sure you want to remove "${ingredient}"?`;
+  `Are you sure you want to remove "${ingredient}" from Box ${boxIndex + 1}?`;
 
   document.getElementById("removeIngredientDialog").showModal();
 }
