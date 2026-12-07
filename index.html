@@ -473,10 +473,46 @@ body {
     
 /* Add ingredient button in each box heading */
 .box-heading {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+  min-height: 52px;
+  padding: 9px 48px !important;
+  border: 2px double #e2bd62 !important;
+  border-radius: 12px !important;
+  background: #842c27 !important;
+  box-shadow:
+    inset 0 0 0 3px rgba(226, 189, 98, 0.18),
+    0 2px 4px rgba(65, 25, 15, 0.15);
+}
+
+.box-heading > span {
+  text-align: center;
+}
+
+.box-heading::before,
+.box-heading::after {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #e8c46e;
+  font-size: 20px;
+  line-height: 1;
+  content: "✿";
+}
+
+.box-heading::before {
+  left: 13px;
+}
+
+.box-heading::after {
+  right: 49px;
+}
+
+.box-heading .add-ingredient-button {
+  position: absolute;
+  right: 8px;
 }
 
 .add-ingredient-button:disabled,
@@ -783,9 +819,49 @@ body {
   font-size: 12px;
 }
 
+/* =====================================
+   PARIJATHA TITLE DIVIDER
+===================================== */
+
+.subtitle {
+  margin-bottom: 0;
+}
+
+.parijatha-divider {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 44px;
+  margin: 4px auto 14px;
+  overflow: hidden;
+}
+
+.parijatha-divider img {
+  display: block;
+  width: 300px;
+  max-width: 75%;
+  height: 44px;
+  object-fit: cover;
+  object-position: center;
+}
 /* Mobile */
 
 @media (max-width: 600px) {
+  .subtitle {
+    margin-bottom: 0;
+  }
+
+  .parijatha-divider {
+    height: 36px;
+    margin: 4px auto 6px;
+  }
+
+  .parijatha-divider img {
+    width: 260px;
+    height: 36px;
+    max-width: 85%;
+  }
+  
   .karnataka-fact {
     border-radius: 15px;
     margin-top: 22px;
@@ -825,7 +901,11 @@ body {
 <main>
   <h1>Kitchen Pantry</h1>
   <p class="subtitle">Your pantry inventory at a glance.</p>
-      
+  
+  <div class="parijatha-divider">
+  <img src="parijatha-divider.png" alt="">
+</div>
+  
 <div class="view-controls">
   <input
     id="searchInput"
