@@ -15,7 +15,7 @@
 
 body {
   margin: 0;
-  padding: 240px 18px 48px;
+  padding: 220px 18px 48px;
   min-height: calc(100vw * 1.0989);
   background-color: #f8edda;
   background-image: url("pantry-desktop.webp");
@@ -229,12 +229,10 @@ button:disabled {
 
 .box h2 {
   margin: 0 0 14px;
-  padding: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
   text-align: center;
-  color: #fff0d4;
-  background: #842c27;
-  border: 1px solid #c49a4e;
-  border-radius: 12px;
   font-family: Georgia, serif;
   font-size: 22px;
 }
@@ -472,44 +470,31 @@ body {
 }
     
 /* Add ingredient button in each box heading */
-.box-heading {
-  position: relative;
+.box h2.box-heading {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 9px 48px !important;
-  border: 2px double #e2bd62 !important;
-  border-radius: 12px !important;
-  background: #842c27 !important;
-  box-shadow:
-    inset 0 0 0 3px rgba(226, 189, 98, 0.18),
-    0 2px 4px rgba(65, 25, 15, 0.15);
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 76px;
+  padding: 0 18%;
+  margin: 0 0 14px;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("pantry-box-header.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  color: #fff0d4;
 }
 
 .box-heading > span {
-  text-align: center;
+  color: #fff0d4;
+  font-size: 22px;
+  white-space: nowrap;
 }
-
-.box-heading::before,
-.box-heading::after {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #e8c46e;
-  font-size: 20px;
-  line-height: 1;
-  content: "✿";
-}
-
-.box-heading::before {
-  left: 13px;
-}
-
-.box-heading::after {
-  right: 49px;
-}
-
 .box-heading .add-ingredient-button {
   position: absolute;
   right: 8px;
@@ -519,6 +504,25 @@ body {
 .remove-ingredient-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+  .box-heading .add-ingredient-button {
+  position: static;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 2px solid #d9ad51;
+  border-radius: 50%;
+  background: #fff0d4;
+  color: #842c27;
+  font-size: 29px;
+  line-height: 1;
+}
+
+.box-heading .add-ingredient-button:hover {
+  background: #e8c46e;
+  color: #842c27;
 }
 
 /* Add and remove dialogs */
